@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Unstuck Session — Porsche Hudson</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --midnight: #07111F;
+    --indigo: #1A2553;
+    --blue: #1679A2;
+    --periwinkle: #5D78C6;
+    --gold: #C7A86D;
+    --gold-soft: rgba(199,168,109,0.12);
+    --gold-mid: rgba(199,168,109,0.35);
+    --white: #F4F4F6;
+    --silver: #B8C1D1;
+    --silver-soft: rgba(184,193,209,0.15);
+    --border: rgba(184,193,209,0.2);
+    --border-mid: rgba(184,193,209,0.35);
+    --gradient: linear-gradient(135deg, #2A3558, #07111F);
+    --success: #4a9b6f;
+    --success-soft: rgba(74,155,111,0.12);
+    --warn: #C7A86D;
+    --warn-soft: rgba(199,168,109,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--midnight);
+    color: var(--white);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* TOP BAR */
+  .topbar {
+    background: rgba(7,17,31,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    color: var(--blue);
+  }
+  .topbar-phase {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--silver);
+    opacity: 0.7;
+  }
+  .topbar-client {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--periwinkle);
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--periwinkle));
+    transition: width 0.4s ease;
+  }
+
+  /* CONTENT */
+  .content {
+    flex: 1;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 36px 24px 130px;
+  }
+
+  /* PHASE LABEL */
+  .phase-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  /* HEADINGS */
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 38px);
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    color: var(--white);
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--white);
+  }
+  h3 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--silver);
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--silver);
+    font-size: 15px;
+    margin-bottom: 32px;
+    max-width: 520px;
+    line-height: 1.65;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  /* CELESTIAL ACCENT */
+  .celestial {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    opacity: 0.6;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  /* PROFILE GRID */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 500px) {
+    .profile-grid { grid-template-columns: 1fr; }
+  }
+
+  .profile-card {
+    border: 1.5px solid var(--border-mid);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: rgba(26,37,83,0.3);
+    position: relative;
+  }
+  .profile-card:hover {
+    border-color: var(--blue);
+    background: rgba(22,121,162,0.12);
+  }
+  .profile-card.selected {
+    border-color: var(--blue);
+    background: rgba(22,121,162,0.12);
+  }
+  .profile-card.selected::after {
+    content: '✦';
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    color: var(--blue);
+    font-size: 14px;
+  }
+  .profile-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--white);
+  }
+  .profile-card-tagline {
+    font-size: 12px;
+    color: var(--silver);
+    line-height: 1.4;
+  }
+
+  /* FORM ELEMENTS */
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--silver);
+    margin-bottom: 8px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    background: rgba(26,37,83,0.4);
+    color: var(--white);
+    transition: border-color 0.2s;
+    margin-bottom: 20px;
+  }
+  input[type="text"]::placeholder { color: rgba(184,193,209,0.4); }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--blue);
+    background: rgba(26,37,83,0.6);
+  }
+
+  textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+    background: rgba(26,37,83,0.4);
+    color: var(--white);
+    resize: vertical;
+    min-height: 110px;
+    transition: border-color 0.2s;
+  }
+  textarea::placeholder { color: rgba(184,193,209,0.35); }
+  textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    background: rgba(26,37,83,0.6);
+  }
+
+  .field-block { margin-bottom: 24px; }
+
+  /* PROMPT BOX */
+  .prompt-box {
+    background: rgba(22,121,162,0.1);
+    border-left: 2px solid var(--blue);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .prompt-box-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+  .prompt-box p {
+    font-size: 14px;
+    color: var(--white);
+    line-height: 1.65;
+    margin-bottom: 8px;
+    opacity: 0.9;
+  }
+  .prompt-box p:last-child { margin-bottom: 0; }
+  .prompt-box em {
+    font-style: italic;
+    color: var(--silver);
+  }
+
+  /* LISTEN BOX */
+  .listen-box {
+    background: var(--success-soft);
+    border-left: 2px solid var(--success);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: rgba(184,193,209,0.85);
+    line-height: 1.55;
+  }
+  .listen-box strong {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    color: var(--success);
+  }
+
+  /* WATCHOUT BOX */
+  .watchout-box {
+    background: var(--warn-soft);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: rgba(184,193,209,0.85);
+    line-height: 1.55;
+  }
+  .watchout-box strong {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    color: var(--gold);
+  }
+  .watchout-box em { font-style: italic; color: var(--silver); }
+
+  /* PREP SECTION */
+  .prep-section {
+    background: rgba(26,37,83,0.35);
+    border: 1px solid var(--border-mid);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .prep-section h3 { margin-bottom: 10px; }
+  .prep-section p, .prep-section li {
+    font-size: 14px;
+    color: rgba(244,244,246,0.85);
+    line-height: 1.65;
+  }
+  .prep-section ul { padding-left: 18px; }
+  .prep-section li { margin-bottom: 5px; }
+
+  .priority-pill {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--midnight);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-top: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue), var(--indigo));
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #1a8ab8, #1f2f63);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(22,121,162,0.3);
+  }
+  .btn-primary:disabled {
+    background: var(--border);
+    color: rgba(184,193,209,0.4);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--silver);
+    border: 1.5px solid var(--border-mid);
+    padding: 13px 24px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover {
+    border-color: var(--silver);
+    color: var(--white);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--gold);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(7,17,31,0.97);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 50;
+  }
+  .bottom-nav-info {
+    font-size: 11px;
+    color: var(--silver);
+    opacity: 0.5;
+    letter-spacing: 0.04em;
+  }
+  .bottom-nav-buttons { display: flex; gap: 10px; }
+
+  /* SESSION ITEMS */
+  .session-item {
+    background: rgba(26,37,83,0.3);
+    border: 1px solid var(--border-mid);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .session-item:hover { border-color: var(--gold); }
+  .session-item-name {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 3px;
+    color: var(--white);
+  }
+  .session-item-meta {
+    font-size: 12px;
+    color: var(--silver);
+    opacity: 0.7;
+  }
+  .session-item-arrow { color: var(--gold); font-size: 16px; }
+
+  /* REPORT */
+  .report-section {
+    background: rgba(26,37,83,0.3);
+    border: 1px solid var(--border-mid);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .report-section h3 {
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .report-section textarea {
+    background: rgba(7,17,31,0.5);
+    border-color: var(--border);
+    min-height: 80px;
+  }
+
+  .copy-btn {
+    background: var(--gold);
+    color: var(--midnight);
+    border: none;
+    padding: 13px 24px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.02em;
+  }
+  .copy-btn:hover { background: #d4b87a; transform: translateY(-1px); }
+  .copy-btn.copied { background: var(--success); color: white; }
+
+  /* HOME */
+  .home-hero {
+    padding: 52px 24px 36px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .home-wordmark {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--silver);
+    opacity: 0.6;
+    margin-bottom: 8px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--silver);
+    font-size: 14px;
+    opacity: 0.6;
+  }
+
+  /* TAG */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+    border: 1px solid;
+  }
+  .tag-burned { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+  .tag-stalled { border-color: var(--blue); color: var(--blue); background: rgba(22,121,162,0.1); }
+  .tag-exhausted { border-color: var(--periwinkle); color: var(--periwinkle); background: rgba(93,120,198,0.1); }
+  .tag-buried { border-color: var(--success); color: var(--success); background: var(--success-soft); }
+  .tag-misdirected { border-color: #9b7fd4; color: #9b7fd4; background: rgba(155,127,212,0.1); }
+
+  /* PHASE DOTS */
+  .phase-dots {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 24px;
+  }
+  .phase-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--border-mid);
+    transition: all 0.3s;
+  }
+  .phase-dot.done { background: var(--blue); }
+  .phase-dot.current {
+    background: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-soft);
+  }
+
+  .time-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--silver);
+    font-weight: 500;
+    margin-bottom: 22px;
+    opacity: 0.7;
+    letter-spacing: 0.04em;
+  }
+  .time-badge::before { content: '⏱'; font-size: 12px; }
+
+  @media (max-width: 600px) {
+    .content { padding: 24px 16px 110px; }
+    .home-hero { padding: 36px 16px 24px; }
+    .btn-primary, .btn-secondary { padding: 13px 18px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="home-hero">
+    <div class="home-wordmark">Porsche Hudson · The Abundance Advocate</div>
+    <span class="celestial">✦ ✧ ✦</span>
+    <h1>The Unstuck<br><em>Session Tool</em></h1>
+    <p class="subtitle">Your session operating system. Select a profile, follow the prompts, generate the report.</p>
+
+    <div class="divider"></div>
+
+    <div style="display:flex; gap:12px; margin-bottom:36px; flex-wrap:wrap;">
+      <button class="btn-primary" onclick="startNewSession()">✦ New Session</button>
+      <button class="btn-secondary" onclick="showSavedSessions()">Past Sessions</button>
+    </div>
+
+    <div id="recent-sessions-home"></div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="screen" id="screen-setup">
+  <div class="topbar">
+    <span class="topbar-brand">The Unstuck Session</span>
+    <span class="topbar-phase">Setup</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:8%"></div></div>
+
+  <div class="content">
+    <div class="phase-label">Before You Begin</div>
+    <h1>Who is this session for?</h1>
+    <p class="subtitle">Enter her name and select her profile type. This loads your prep sheet and tailors the session prompts.</p>
+
+    <div class="field-block">
+      <label>Her First Name</label>
+      <input type="text" id="client-name" placeholder="e.g. Tamika" oninput="updateClientDisplay()">
+    </div>
+
+    <div class="field-block">
+      <label>Her Profile Type</label>
+      <div class="profile-grid" id="profile-grid">
+        <div class="profile-card" onclick="selectProfile('burned')" data-profile="burned">
+          <div class="profile-card-name">The Burned Out Rebuilder</div>
+          <div class="profile-card-tagline">Has tried before. Carries the weight of starting over.</div>
+        </div>
+        <div class="profile-card" onclick="selectProfile('stalled')" data-profile="stalled">
+          <div class="profile-card-name">The Stalled Starter</div>
+          <div class="profile-card-tagline">Making random sales. Needs a system behind the effort.</div>
+        </div>
+        <div class="profile-card" onclick="selectProfile('exhausted')" data-profile="exhausted">
+          <div class="profile-card-name">The Exhausted Employed</div>
+          <div class="profile-card-tagline">Has a job. Building on the side with limited capacity.</div>
+        </div>
+        <div class="profile-card" onclick="selectProfile('buried')" data-profile="buried">
+          <div class="profile-card-name">The Buried Beginner</div>
+          <div class="profile-card-tagline">Has an idea. Planning instead of moving.</div>
+        </div>
+        <div class="profile-card" onclick="selectProfile('misdirected')" data-profile="misdirected">
+          <div class="profile-card-name">The Misdirected Mover</div>
+          <div class="profile-card-tagline">Active and doing things. Results don't match effort.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn-secondary" onclick="goHome()">← Back</button>
+    <button class="btn-primary" id="btn-to-prep" onclick="goToPrep()" disabled>View Prep Sheet →</button>
+  </div>
+</div>
+
+<!-- PREP SHEET -->
+<div class="screen" id="screen-prep">
+  <div class="topbar">
+    <span class="topbar-brand">The Unstuck Session</span>
+    <span class="topbar-phase">Prep</span>
+    <span class="topbar-client" id="prep-client-name"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:16%"></div></div>
+
+  <div class="content">
+    <div class="phase-dots">
+      <div class="phase-dot current"></div>
+      <div class="phase-dot"></div>
+      <div class="phase-dot"></div>
+      <div class="phase-dot"></div>
+      <div class="phase-dot"></div>
+    </div>
+    <div class="phase-label">Pre-Call Preparation</div>
+    <h1>Read before the call starts</h1>
+    <p class="subtitle">This is what you already know before she says a word. Use it to prepare — not to assume.</p>
+    <div id="prep-content"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn-secondary" onclick="goToSetup()">← Back</button>
+    <div class="bottom-nav-info">Call starting? Begin the session.</div>
+    <button class="btn-primary" onclick="goToPhase1()">Start Session →</button>
+  </div>
+</div>
+
+<!-- PHASE 1 -->
+<div class="screen" id="screen-phase1">
+  <div class="topbar">
+    <span class="topbar-brand">The Unstuck Session</span>
+    <span class="topbar-phase">Phase 1 · Orient</span>
+    <span class="topbar-client" id="p1-client-name"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:32%"></div></div>
+
+  <div class="content">
+    <div class="phase-dots">
+      <div class="phase-dot done"></div>
+      <div class="phase-dot current"></div>
+      <div class="phase-dot"></div>
+      <div class="phase-dot"></div>
+      <div class="phase-dot"></div>
+    </div>
+    <div class="phase-label">Phase 1 of 4</div>
+    <h1>Orient & Ground</h1>
+    <div class="time-badge">10 minutes</div>
+
+    <div class="prompt-box">
+      <div class="prompt-box-label">Opening — Set the tone (2 min)</div>
+      <p><em>"Before we get into anything, I want you to know this is not a session where I tell you what you should be doing. We are going to look at your actual situation together and figure out what makes sense for you specifically. There are no right answers here."</em></p>
+      <p><em>"I pulled up your profile before we got on. You came back as [her profile]. When you read that — what felt most accurate?"</em></p>
+    </div>
+
+    <div class="watchout-box">
+      <strong>If the profile felt off</strong>
+      Do not defend it. Say: <em>"That is really useful to know. Tell me what felt off."</em> Listen and use what she tells you as your baseline instead.
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-box-label">Rapid Context (8 min) — use what applies</div>
+      <p><em>"Are you making any money from what you're building right now, even if it's inconsistent?"</em></p>
+      <p><em>"How much time do you realistically have in a week — after the kids, after everything else?"</em></p>
+      <p><em>"How urgent is the income piece? Do you need something moving soon or do you have a little breathing room?"</em></p>
+      <p><em>"How long have you been working on this?"</em></p>
+      <p><em>"What made you decide to do this session today?"</em></p>
+    </div>
+
+    <div class="field-block">
+      <label>Your notes from this phase</label>
+      <textarea id="notes-phase1" placeholder="Type freely. What did she say? What stood out? Any corrections to the profile? Note it all — you will sort it after." rows="6"></textarea>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn-secondary" onclick="goToPrep()">← Prep</button>
+    <div class="bottom-nav-info">Notes save automatically</div>
+    <button class="btn-primary" onclick="goToPhase2()">Phase 2 →</button>
+  </div>
+</div>
+
+<!-- PHASE 2 -->
+<div class="screen" id="screen-phase2">
+  <div class="topbar">
+    <span class="topbar-brand">The Unstuck Session</span>
+    <span class="topbar-phase">Phase 2 · Reality</span>
+    <span class="topbar-client" id="p2-client-name"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:48%"></div></div>
+
+  <div class="content">
+    <div class="phase-dots">
+      <div class="phase-dot done"></div>
+      <div class="phase-dot done"></div>
+      <div class="phase-dot current"></div>
+      <div class="phase-dot"></div>
+      <div class="phase-dot"></div>
+    </div>
+    <div class="phase-label">Phase 2 of 4</div>
+    <h1>Current Reality & What's Working</h1>
+    <div class="time-badge">20 minutes</div>
+
+    <div class="prompt-box">
+      <div class="prompt-box-label">Current Reality (10 min)</div>
+      <p><em>"Walk me through what your week actually looks like right now. What are you spending your time on when it comes to the business?"</em></p>
+      <p><em>"When you think about the past few months — what has actually moved? Even something small."</em></p>
+      <p><em>"What has NOT moved, no matter how much time you put into it?"</em></p>
+      <p><em>"What is causing you the most frustration right now?"</em></p>
+    </div>
+
+    <div class="listen-box">
+      <strong>Listen for</strong>
+      Scattered activity · Repetitive starting over · Avoidance disguised as research · Wins she is not counting as wins
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-box-label">What's Working / What's Not (10 min)</div>
+      <p><em>"Based on what you just told me — it sounds like [X] is creating some movement, even if it doesn't feel like enough. Am I reading that right?"</em></p>
+      <p><em>"And it sounds like [Y] is taking up energy without much return. Does that feel accurate?"</em></p>
+      <p><em>"If you had to guess — what do you think is the real reason [Y] is not working?"</em></p>
+    </div>
+
+    <div class="listen-box">
+      <strong>Listen for</strong>
+      Activity confused with progress · Avoidance of one specific thing · Too many things at once · Waiting to feel ready
+    </div>
+
+    <div class="field-block">
+      <label>Your notes from this phase</label>
+      <textarea id="notes-phase2" placeholder="What is she actually doing? What is moving, even a little? What is clearly not working? What is the real frustration underneath what she is saying?" rows="7"></textarea>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn-secondary" onclick="goToPhase1()">← Phase 1</button>
+    <div class="bottom-nav-info">Notes save automatically</div>
+    <button class="btn-primary" onclick="goToPhase3()">Phase 3 →</button>
+  </div>
+</div>
+
+<!-- PHASE 3 -->
+<div class="screen" id="screen-phase3">
+  <div class="topbar">
+    <span class="topbar-brand">The Unstuck Session</span>
+    <span class="topbar-phase">Phase 3 · Priority</span>
+    <span class="topbar-client" id="p3-client-name"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:68%"></div></div>
+
+  <div class="content">
+    <div class="phase-dots">
+      <div class="phase-dot done"></div>
+      <div class="phase-dot done"></div>
+      <div class="phase-dot done"></div>
+      <div class="phase-dot current"></div>
+      <div class="phase-dot"></div>
+    </div>
+    <div class="phase-label">Phase 3 of 4 — The Most Important Part</div>
+    <h1>Priority & 90-Day Direction</h1>
+    <div class="time-badge">25 minutes</div>
+
+    <div class="watchout-box">
+      <strong>Remember</strong>
+      She will want to address everything at once. Your job is to help her identify what deserves her attention first — not to restrict her, but to give her a clear place to lead from. Prioritizing is not limiting. It is how she builds momentum without burning out.
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-box-label">Priority Identification (15 min)</div>
+      <p><em>"Based on everything you've told me — what do you think deserves your attention most right now?"</em></p>
+      <p><em>"Here is what I'm hearing from everything you told me today..."</em> [Summarize in 3–4 sentences. Be direct and specific.]</p>
+      <p><em>"The priority I would recommend is [specific thing]. Here is why."</em> [One or two sentences. Be clear. No hedging.]</p>
+      <p><em>"Now I want to talk about what makes sense to set aside for now — because protecting your priority is part of how you make it work."</em></p>
+    </div>
+
+    <div class="field-block">
+      <label>Primary priority</label>
+      <textarea id="priority-rec" placeholder="Name the primary priority clearly. Write 2–3 sentences explaining why this, for her, right now." rows="3"></textarea>
+    </div>
+
+    <div class="field-block">
+      <label>Secondary priorities — if applicable (leave blank if not needed)</label>
+      <textarea id="secondary-priorities" placeholder="Only add these if they came up naturally in the session and clearly support the primary priority. These are not a requirement." rows="3"></textarea>
+    </div>
+
+    <div class="field-block">
+      <label>What to set aside for now (2–3 things)</label>
+      <textarea id="pause-list" placeholder="Name the specific things she mentioned that should be paused or deprioritized. These are not gone — they are just not next." rows="3"></textarea>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-box-label">90-Day Direction (10 min)</div>
+      <p><em>"Let's talk about what the next 90 days actually look like if you stay focused on this priority."</em></p>
+      <p><em>"At the end of 90 days, what would have to be true for you to feel like this was worth it?"</em></p>
+      <p><em>"Here is how I would frame your 90-day priority:"</em></p>
+      <p>Format: <em>"For the next 90 days, [name] is prioritizing [primary] so that by [date] she has [specific outcome]."</em></p>
+      <p><em>"Does that feel realistic given your time and your situation right now?"</em></p>
+    </div>
+
+    <div class="field-block">
+      <label>Her 90-Day Priority Statement</label>
+      <textarea id="focus-statement" placeholder="For the next 90 days, [name] is prioritizing [primary priority] so that by [date] she has [specific outcome]." rows="3"></textarea>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn-secondary" onclick="goToPhase2()">← Phase 2</button>
+    <div class="bottom-nav-info">Notes save automatically</div>
+    <button class="btn-primary" onclick="goToPhase4()">Phase 4 →</button>
+  </div>
+</div>
+
+<!-- PHASE 4 -->
+<div class="screen" id="screen-phase4">
+  <div class="topbar">
+    <span class="topbar-brand">The Unstuck Session</span>
+    <span class="topbar-phase">Phase 4 · Close</span>
+    <span class="topbar-client" id="p4-client-name"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:84%"></div></div>
+
+  <div class="content">
+    <div class="phase-dots">
+      <div class="phase-dot done"></div>
+      <div class="phase-dot done"></div>
+      <div class="phase-dot done"></div>
+      <div class="phase-dot done"></div>
+      <div class="phase-dot current"></div>
+    </div>
+    <div class="phase-label">Phase 4 of 4</div>
+    <h1>Action Plan & Close</h1>
+    <div class="time-badge">5 minutes</div>
+
+    <div class="prompt-box">
+      <div class="prompt-box-label">Close the session</div>
+      <p><em>"Before we wrap up — I want to give you a few specific things to do and a few things to set aside. These are based on what you told me today."</em></p>
+      <p><em>"What questions do you have before we close?"</em></p>
+      <p><em>"I am going to send you a written summary within 24 hours. Read it once when it arrives, then put it somewhere you will see it."</em></p>
+      <p><em>"You showed up for this. That matters. Now go do the first thing."</em></p>
+    </div>
+
+    <div class="field-block">
+      <label>Her next steps (3 specific actions)</label>
+      <textarea id="next-steps" placeholder="Three things she can do in the next 7 days with the time she actually has. Be specific. No vague language." rows="4"></textarea>
+    </div>
+
+    <div class="field-block">
+      <label>Any closing notes (questions she asked, things to include in summary)</label>
+      <textarea id="notes-phase4" placeholder="Anything from the close that should go in the report..." rows="3"></textarea>
+    </div>
+
+    <div class="field-block">
+      <label>Your read on her emotional state</label>
+      <textarea id="emotional-note" placeholder="How did she seem? What does she need to hear in 3 weeks when momentum dips? This becomes the personal closing note in her report." rows="3"></textarea>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn-secondary" onclick="goToPhase3()">← Phase 3</button>
+    <div class="bottom-nav-info">Session complete</div>
+    <button class="btn-primary" onclick="generateReport()">Generate Report →</button>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div class="screen" id="screen-report">
+  <div class="topbar">
+    <span class="topbar-brand">The Unstuck Session</span>
+    <span class="topbar-phase">Report Ready</span>
+    <span class="topbar-client" id="report-client-name"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+
+  <div class="content">
+    <div class="phase-label">Session Complete</div>
+    <h1>Your Deliverable</h1>
+    <p class="subtitle">Review and edit each section before sending. Send within 24 hours.</p>
+
+    <div class="report-section">
+      <h3>Subject Line</h3>
+      <textarea id="r-subject" rows="1"></textarea>
+    </div>
+    <div class="report-section">
+      <h3>Your Current Challenge</h3>
+      <textarea id="r-challenge" rows="3"></textarea>
+    </div>
+    <div class="report-section">
+      <h3>What Is Working</h3>
+      <textarea id="r-working" rows="4"></textarea>
+    </div>
+    <div class="report-section">
+      <h3>What Is Not Working</h3>
+      <textarea id="r-not-working" rows="4"></textarea>
+    </div>
+    <div class="report-section">
+      <h3>Your Recommended Priority</h3>
+      <textarea id="r-priority" rows="4"></textarea>
+    </div>
+    <div class="report-section">
+      <h3>Your 90-Day Priority Statement</h3>
+      <textarea id="r-focus" rows="2"></textarea>
+    </div>
+    <div class="report-section">
+      <h3>Your Next Steps</h3>
+      <textarea id="r-steps" rows="4"></textarea>
+    </div>
+    <div class="report-section">
+      <h3>What to Set Aside For Now</h3>
+      <textarea id="r-stop" rows="3"></textarea>
+    </div>
+    <div class="report-section">
+      <h3>A Note For When It Gets Hard</h3>
+      <textarea id="r-note" rows="3"></textarea>
+    </div>
+
+    <div style="margin-top:28px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+      <button class="copy-btn" id="copy-btn" onclick="copyFullReport()">✦ Copy Full Email</button>
+      <button class="btn-secondary" onclick="saveAndFinish()">Save & Finish</button>
+    </div>
+    <div style="height:40px;"></div>
+  </div>
+</div>
+
+<!-- PAST SESSIONS -->
+<div class="screen" id="screen-sessions">
+  <div class="topbar">
+    <span class="topbar-brand">The Unstuck Session</span>
+    <span class="topbar-phase">Past Sessions</span>
+  </div>
+
+  <div class="content">
+    <div class="phase-label">History</div>
+    <h1>Past Sessions</h1>
+    <p class="subtitle" style="margin-bottom:24px;">Tap any session to view or edit the report.</p>
+    <div id="sessions-list"></div>
+  </div>
+
+  <div class="bottom-nav" style="justify-content:flex-start;">
+    <button class="btn-secondary" onclick="goHome()">← Home</button>
+  </div>
+</div>
+
+<script>
+let currentSession = {
+  id: null, clientName: '', profile: '', date: '',
+  notes: { phase1: '', phase2: '', phase3: '', phase4: '' },
+  priority: '', pauseList: '', focusStatement: '',
+  nextSteps: '', emotionalNote: '', report: {}
+};
+
+const profiles = {
+  burned: {
+    name: 'The Burned Out Rebuilder', tag: 'tag-burned',
+    who: 'She has been at this for a while. Has tried things, started over more than once, and carries the weight of that history. Burnout looks like staying busy without going anywhere — not giving up.',
+    notWorking: ['Rebuilding before understanding what went wrong last time','Rushing to make up for lost time','Planning in detail without ever launching','Filling time with activity that feels productive but produces nothing'],
+    needsToHear: 'Starting over is not failure. It is information. But only useful if she stops long enough to read it. She does not need to move faster. She needs to move clearer.',
+    priority: 'Before she builds anything new, get honest about what she is walking away from and why — not to dwell, but to make sure she is not rebuilding the same thing with a different name. Then write a fresh I Help statement built around the life she actually wants.',
+    watchout: 'She may be emotionally fragile about her history even if she presents as tough. Move carefully in the current reality section. Let her tell it in her own words. Do not rush to recommendations until she feels heard.',
+    pause: ['The pressure to make up for lost time','Any plan requiring everything to be figured out before starting']
+  },
+  stalled: {
+    name: 'The Stalled Starter', tag: 'tag-stalled',
+    who: 'She is making random, inconsistent sales. Showing up but not consistently. Her messaging probably shifts depending on who she is talking to or how she feels. She is exhausted by the inconsistency more than the dollar amount.',
+    notWorking: ['Posting or selling only when she feels like it','Messaging that shifts based on mood or audience','Chasing new tools or platforms instead of fixing consistency','Adjusting prices based on who is asking'],
+    needsToHear: 'Her business is not broken — it is inconsistent. Those are two different problems with two different solutions. The fix is not more effort. It is one clear message delivered consistently to one clear person.',
+    priority: 'Lock in her I Help statement so it never changes. Then build one simple repeatable outreach or visibility rhythm around it. Consistency of message before consistency of action.',
+    watchout: 'She may think she needs more customers. The real problem is almost always that potential customers cannot figure out exactly who she helps. Unclear messaging is the root cause of inconsistent sales at this stage.',
+    pause: ['New platforms or tools','New courses','Any offer she cannot explain in one sentence']
+  },
+  exhausted: {
+    name: 'The Exhausted Employed', tag: 'tag-exhausted',
+    who: 'She has a job and is building on the side. Running on low energy and limited time. Has probably tried advice not built for her situation and felt like a failure when she could not keep up.',
+    notWorking: ['Following advice designed for people with unlimited time','Trying to keep up with schedules that do not fit her life','Business models requiring constant availability','Waiting for the perfect idea before taking any action'],
+    needsToHear: 'She does not have a business problem. She has a capacity problem. The solution is not to work harder or sleep less. It is to build something that actually fits inside the life she has right now.',
+    priority: 'Calculate her real available hours — not the ones she wishes she had. Then evaluate every business decision against that number. If it does not fit, it does not belong right now.',
+    watchout: 'She may feel embarrassed that her available time is small. Normalize it immediately. A few focused hours a week is enough to build something real if those hours are spent on the right things.',
+    pause: ['Live selling or daily posting requirements','Offers requiring immediate responses','Any business model assuming she has time she does not have']
+  },
+  buried: {
+    name: 'The Buried Beginner', tag: 'tag-buried',
+    who: 'She has an idea but has not made a sale yet. Spending most time consuming content, planning, or building things like logos before proving anything works. Confusing preparation with progress.',
+    notWorking: ['Building before validating','Consuming content instead of taking action','Waiting to have everything ready before talking to anyone','Planning in detail for a business with no customers yet'],
+    needsToHear: 'She is not behind. She is at the start. The problem is not her — it is the order of operations. She is building a house before checking if anyone wants to live in it.',
+    priority: 'Get her to one real conversation with one real person who fits her idea. Not a pitch. A conversation. That is the only thing that matters right now. Everything else waits.',
+    watchout: 'She may resist because talking to real people feels scarier than planning. If she pushes back, ask what she is afraid will happen. That answer tells you what is really in the way.',
+    pause: ['Logo, website, social media strategy','Content consumption not tied to her immediate next step']
+  },
+  misdirected: {
+    name: 'The Misdirected Mover', tag: 'tag-misdirected',
+    who: 'She is the most active of all five profiles. Showing up, doing things, taking action. But results do not match effort. She is probably doing too many things when two or three would move her further.',
+    notWorking: ['Treating all activities as equally important','Refining and perfecting things already good enough','Tasks that feel like work but are not connected to revenue','Confusing movement with momentum'],
+    needsToHear: 'She has something most women at this stage do not — evidence. She has been taking action long enough to have real data about what is working. The problem is she has not stopped long enough to read it.',
+    priority: 'Do the 30-day audit. Write down everything done in the last 30 days and ask one question about each: did this bring me closer to revenue? Do more of what said yes. Set aside what said no.',
+    watchout: 'She may resist deprioritizing things because everything feels connected. Help her see that setting something aside is not permanent — it is a test. Fewer things for 30 days shows her what actually moves.',
+    pause: ['Everything that cannot connect to revenue','Refinement of things that are already functional','New ideas until current activities are fully tested']
+  }
+};
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() { showScreen('home'); loadRecentSessions(); }
+function goToSetup() { showScreen('setup'); }
+function goToPrep() { renderPrepSheet(); showScreen('prep'); }
+function goToPhase1() { updateClientLabels(); showScreen('phase1'); }
+function goToPhase2() { saveNotes(); showScreen('phase2'); }
+function goToPhase3() { saveNotes(); showScreen('phase3'); }
+function goToPhase4() { saveNotes(); showScreen('phase4'); }
+
+function startNewSession() {
+  currentSession = {
+    id: Date.now().toString(), clientName: '', profile: '',
+    date: new Date().toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }),
+    notes: { phase1:'', phase2:'', phase3:'', phase4:'' },
+    priority:'', pauseList:'', focusStatement:'', nextSteps:'', emotionalNote:'', report:{}
+  };
+  document.getElementById('client-name').value = '';
+  document.querySelectorAll('.profile-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('btn-to-prep').disabled = true;
+  ['notes-phase1','notes-phase2','notes-phase3','notes-phase4',
+   'priority-rec','pause-list','focus-statement','next-steps','emotional-note'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  showScreen('setup');
+}
+
+function showSavedSessions() { renderSessionsList(); showScreen('sessions'); }
+
+function selectProfile(key) {
+  currentSession.profile = key;
+  document.querySelectorAll('.profile-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`[data-profile="${key}"]`).classList.add('selected');
+  checkSetupComplete();
+}
+
+function updateClientDisplay() {
+  currentSession.clientName = document.getElementById('client-name').value.trim();
+  checkSetupComplete();
+}
+
+function checkSetupComplete() {
+  document.getElementById('btn-to-prep').disabled = !(currentSession.clientName && currentSession.profile);
+}
+
+function updateClientLabels() {
+  const name = currentSession.clientName;
+  ['prep-client-name','p1-client-name','p2-client-name','p3-client-name','p4-client-name','report-client-name'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.textContent = name;
+  });
+}
+
+function renderPrepSheet() {
+  updateClientLabels();
+  const p = profiles[currentSession.profile];
+  if (!p) return;
+  document.getElementById('prep-content').innerHTML = `
+    <div class="tag ${p.tag}">${p.name}</div>
+    <div class="prep-section">
+      <h3>Who she probably is</h3>
+      <p>${p.who}</p>
+    </div>
+    <div class="prep-section">
+      <h3>What she is probably doing that is not working</h3>
+      <ul>${p.notWorking.map(i=>`<li>${i}</li>`).join('')}</ul>
+    </div>
+    <div class="prep-section">
+      <h3>What she needs to hear</h3>
+      <p>${p.needsToHear}</p>
+    </div>
+    <div class="prep-section">
+      <h3>Likely priority recommendation</h3>
+      <p>${p.priority}</p>
+    </div>
+    <div class="prep-section" style="border-color: rgba(199,168,109,0.3);">
+      <h3>Watch out for</h3>
+      <p>${p.watchout}</p>
+    </div>
+    <div class="prep-section">
+      <h3>Your one job for this session</h3>
+      <span class="priority-pill">Help her get clear on what deserves her attention first.</span>
+    </div>`;
+}
+
+function saveNotes() {
+  currentSession.notes.phase1 = document.getElementById('notes-phase1')?.value || '';
+  currentSession.notes.phase2 = document.getElementById('notes-phase2')?.value || '';
+  currentSession.priority = document.getElementById('priority-rec')?.value || '';
+  currentSession.secondaryPriorities = document.getElementById('secondary-priorities')?.value || '';
+  currentSession.pauseList = document.getElementById('pause-list')?.value || '';
+  currentSession.focusStatement = document.getElementById('focus-statement')?.value || '';
+  currentSession.nextSteps = document.getElementById('next-steps')?.value || '';
+  currentSession.notes.phase4 = document.getElementById('notes-phase4')?.value || '';
+  currentSession.emotionalNote = document.getElementById('emotional-note')?.value || '';
+}
+
+function generateReport() {
+  saveNotes();
+  const p = profiles[currentSession.profile];
+  const name = currentSession.clientName;
+
+  const report = {
+    subject: `Your Unstuck Session Summary — ${name}`,
+    challenge: currentSession.notes.phase1 || currentSession.notes.phase2
+      ? `[Based on your Phase 1 & 2 notes, describe ${name}'s core challenge in her own words.]\n\nYour notes:\n${(currentSession.notes.phase1 + '\n' + currentSession.notes.phase2).trim().substring(0,300)}`
+      : `[Describe ${name}'s core challenge here. Use her words where you can.]`,
+    working: `[Pull 1–3 specific things from your Phase 2 notes that showed evidence of movement or potential.]\n\nProfile pattern for reference: Look for any action she mentioned that produced even a small result.`,
+    notWorking: `[Pull 1–3 specific things from your Phase 2 notes that are consuming energy without results. Be direct.]\n\nProfile pattern: ${p.notWorking.slice(0,2).join(' · ')}`,
+    priority: currentSession.priority
+      ? (currentSession.secondaryPriorities
+          ? `Primary priority:\n${currentSession.priority}\n\nSecondary priorities:\n${currentSession.secondaryPriorities}`
+          : currentSession.priority)
+      : `[Complete this from your Phase 3 notes. State the primary priority clearly and explain why this, for her, right now.]`,
+    focus: currentSession.focusStatement || `For the next 90 days, ${name} is prioritizing [primary priority] so that by [date] she has [specific outcome].`,
+    steps: formatSteps(currentSession.nextSteps),
+    stop: formatStop(currentSession.pauseList, p),
+    note: currentSession.emotionalNote
+      ? `[Write 2–3 sentences directly to ${name} based on your read below. Make it real — not motivational poster language.]\n\nYour read: ${currentSession.emotionalNote}`
+      : `[Write something real and specific to ${name}. She will read this when momentum dips. Make it count.]`
+  };
+
+  currentSession.report = report;
+
+  document.getElementById('r-subject').value = report.subject;
+  document.getElementById('r-challenge').value = report.challenge;
+  document.getElementById('r-working').value = report.working;
+  document.getElementById('r-not-working').value = report.notWorking;
+  document.getElementById('r-priority').value = report.priority;
+  document.getElementById('r-focus').value = report.focus;
+  document.getElementById('r-steps').value = report.steps;
+  document.getElementById('r-stop').value = report.stop;
+  document.getElementById('r-note').value = report.note;
+  document.getElementById('report-client-name').textContent = name;
+  showScreen('report');
+}
+
+function formatSteps(raw) {
+  if (!raw || !raw.trim()) return `1. [First specific action — doable this week]\n2. [Second specific action — doable this week]\n3. [Third specific action — doable this week]`;
+  return raw.trim().split('\n').filter(l=>l.trim()).slice(0,3).map((l,i)=>`${i+1}. ${l.replace(/^[\d\.\-\*]+\s*/,'')}`).join('\n');
+}
+
+function formatStop(raw, p) {
+  if (!raw || !raw.trim()) return p.pause.map(i=>`- ${i}`).join('\n') + '\n\n[Personalize based on her specific situation]';
+  return raw.trim().split('\n').filter(l=>l.trim()).map(l=>`- ${l.replace(/^[\-\*]\s*/,'')}`).join('\n');
+}
+
+function copyFullReport() {
+  const name = currentSession.clientName;
+  const date = currentSession.date;
+  const full = `Subject: ${document.getElementById('r-subject').value}
+
+${name},
+
+Here is everything from our session today in one place.
+
+YOUR CURRENT CHALLENGE
+${document.getElementById('r-challenge').value}
+
+WHAT IS WORKING
+${document.getElementById('r-working').value}
+
+WHAT IS NOT WORKING
+${document.getElementById('r-not-working').value}
+
+YOUR RECOMMENDED PRIORITY
+${document.getElementById('r-priority').value}
+
+YOUR 90-DAY PRIORITY STATEMENT
+${document.getElementById('r-focus').value}
+
+YOUR NEXT STEPS
+${document.getElementById('r-steps').value}
+
+WHAT TO SET ASIDE FOR NOW
+${document.getElementById('r-stop').value}
+
+A NOTE FOR WHEN IT GETS HARD
+${document.getElementById('r-note').value}
+
+—
+This summary is based on our conversation on ${date}. If something feels off or your situation changes, reach out.
+
+Porsche`;
+
+  navigator.clipboard.writeText(full).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✦ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '✦ Copy Full Email'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+function saveAndFinish() {
+  saveNotes();
+  currentSession.report = {
+    subject: document.getElementById('r-subject').value,
+    challenge: document.getElementById('r-challenge').value,
+    working: document.getElementById('r-working').value,
+    notWorking: document.getElementById('r-not-working').value,
+    priority: document.getElementById('r-priority').value,
+    focus: document.getElementById('r-focus').value,
+    steps: document.getElementById('r-steps').value,
+    stop: document.getElementById('r-stop').value,
+    note: document.getElementById('r-note').value
+  };
+  const sessions = getSavedSessions();
+  const idx = sessions.findIndex(s => s.id === currentSession.id);
+  if (idx >= 0) sessions[idx] = currentSession; else sessions.unshift(currentSession);
+  localStorage.setItem('clarity_sessions', JSON.stringify(sessions));
+  goHome();
+}
+
+function getSavedSessions() {
+  try { return JSON.parse(localStorage.getItem('clarity_sessions')) || []; } catch { return []; }
+}
+
+function loadRecentSessions() {
+  const sessions = getSavedSessions();
+  const container = document.getElementById('recent-sessions-home');
+  if (!sessions.length) { container.innerHTML = ''; return; }
+  const recent = sessions.slice(0,3);
+  container.innerHTML = `
+    <h3 style="margin-bottom:14px; color:var(--silver); font-size:11px; letter-spacing:0.1em; text-transform:uppercase;">Recent Sessions</h3>
+    ${recent.map(s=>`
+      <div class="session-item" onclick="loadSession('${s.id}')">
+        <div>
+          <div class="session-item-name">${s.clientName}</div>
+          <div class="session-item-meta">${profiles[s.profile]?.name||''} · ${s.date}</div>
+        </div>
+        <span class="session-item-arrow">✦</span>
+      </div>`).join('')}
+    ${sessions.length > 3 ? `<button class="btn-ghost" onclick="showSavedSessions()" style="margin-top:10px;">View all ${sessions.length} sessions →</button>` : ''}`;
+}
+
+function renderSessionsList() {
+  const sessions = getSavedSessions();
+  const container = document.getElementById('sessions-list');
+  if (!sessions.length) {
+    container.innerHTML = '<div class="empty-state">No saved sessions yet.</div>'; return;
+  }
+  container.innerHTML = sessions.map(s=>`
+    <div class="session-item" onclick="loadSession('${s.id}')">
+      <div>
+        <div class="session-item-name">${s.clientName}</div>
+        <div class="session-item-meta">${profiles[s.profile]?.name||''} · ${s.date}</div>
+      </div>
+      <span class="session-item-arrow">✦</span>
+    </div>`).join('');
+}
+
+function loadSession(id) {
+  const session = getSavedSessions().find(s => s.id === id);
+  if (!session) return;
+  currentSession = session;
+  if (session.report && Object.keys(session.report).length) {
+    document.getElementById('report-client-name').textContent = session.clientName;
+    ['subject','challenge','working','notWorking','priority','focus','steps','stop','note'].forEach(key => {
+      const el = document.getElementById('r-' + (key==='notWorking'?'not-working':key));
+      if (el) el.value = session.report[key] || '';
+    });
+    showScreen('report');
+  } else {
+    renderPrepSheet(); showScreen('prep');
+  }
+}
+
+loadRecentSessions();
+</script>
+</body>
+</html>
